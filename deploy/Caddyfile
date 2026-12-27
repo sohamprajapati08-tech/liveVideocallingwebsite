@@ -1,0 +1,25 @@
+# SP CONNECT - Caddy Reverse Proxy (Automatic Let's Encrypt HTTPS)
+# Replace api.your-domain.com with your real domain, DuckDNS name,
+# or <YOUR_VPS_IP>.sslip.io (free zero-setup HTTPS domain).
+#
+# Caddy automatically handles:
+#   - TLS certificates & renewals (required for WebRTC camera/mic/screen share)
+#   - HTTP -> HTTPS redirects
+#   - Socket.IO WebSocket upgrades
+#   - X-Forwarded-Proto header (pair with TRUST_PROXY=1 in .env)
+
+api.your-domain.com {
+    encode zstd gzip
+
+    reverse_proxy 127.0.0.1:4000 {
+        header_up X-Forwarded-Proto {scheme}
+        header_up X-Real-IP {remote_host}
+    }
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+}

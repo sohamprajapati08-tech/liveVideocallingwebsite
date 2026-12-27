@@ -1,0 +1,61 @@
+# Production-ready Docker Compose stack for SP CONNECT
+# Includes: PostgreSQL, LiveKit SFU, and SP CONNECT Node.js app.
+# Before starting, create a .env file from .env.example and set strong secrets.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: spconnect
+      POSTGRES_USER: spconnect
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_this_postgres_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.postgres.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spconnect -d spconnect"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "50000-50200:50000-50200/udp"
+    volumes:
+      - ./config/livekit.yaml:/etc/livekit.yaml:ro
+
+  app:
+    image: node:24-alpine
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm ci && npm run build && npm start"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      livekit:
+        condition: service_started
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DB_CLIENT: postgres
+      DATABASE_URL: postgres://spconnect:${POSTGRES_PASSWORD:-change_this_postgres_password}@postgres:5432/spconnect
+      LIVEKIT_HTTP_URL: http://livekit:7880
+    ports:
+      - "4000:4000"
+    volumes:
+      - .:/app
+      - app_node_modules:/app/node_modules
+
+volumes:
+  postgres_data:
+  app_node_modules:

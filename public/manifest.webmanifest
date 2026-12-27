@@ -1,0 +1,17 @@
+{
+  "name": "SP CONNECT",
+  "short_name": "SP CONNECT",
+  "description": "Browser-based live video conferencing platform powered by WebRTC and LiveKit SFU",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050814",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

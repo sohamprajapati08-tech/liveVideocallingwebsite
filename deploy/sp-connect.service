@@ -1,0 +1,23 @@
+[Unit]
+Description=SP CONNECT Live Video Conferencing Backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=spconnect
+WorkingDirectory=/opt/sp-connect
+EnvironmentFile=/opt/sp-connect/.env
+ExecStart=/usr/bin/node /opt/sp-connect/backend/server.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+LimitNOFILE=65536
+
+# Ensure clean shutdowns
+TimeoutStopSec=15
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=multi-user.target

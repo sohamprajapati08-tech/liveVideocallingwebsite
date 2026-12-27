@@ -1,0 +1,44 @@
+# LiveKit SFU self-hosted configuration for SP CONNECT
+# Replace the placeholder key/secret pair with your own generated values
+# and keep them identical to LIVEKIT_API_KEY / LIVEKIT_API_SECRET in .env.
+port: 7880
+bind_addresses:
+  - ""
+
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50200
+  use_external_ip: true
+  # For local LAN testing without a public IP, set use_external_ip: false
+
+# Configure your STUN / TURN servers for production NAT traversal
+turn:
+  enabled: false
+  # domain: turn.your-domain.com
+  # tls_port: 5349
+  # udp_port: 3478
+  # external_tls: true
+
+# Default codec preferences: Opus for audio, VP8 & H.264 for video
+room:
+  enabled_codecs:
+    - mime: audio/opus
+    - mime: video/vp8
+    - mime: video/h264
+    - mime: video/vp9
+  auto_create: false
+  empty_timeout: 300
+  max_participants: 50
+
+# API keys (DO NOT use these placeholders in production)
+# keys:
+#   YOUR_LIVEKIT_API_KEY: YOUR_LIVEKIT_API_SECRET_AT_LEAST_32_CHARS
+
+webhook:
+  api_key: YOUR_LIVEKIT_API_KEY
+  urls:
+    - http://host.docker.internal:4000/api/webhooks/livekit
+
+logging:
+  level: info

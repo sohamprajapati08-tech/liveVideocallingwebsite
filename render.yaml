@@ -1,0 +1,70 @@
+# Render Blueprint for SP CONNECT
+# Deploy from GitHub: Render Dashboard -> New -> Blueprint -> select this repo.
+#
+# Important:
+# - `npm ci --include=dev` is required so Vite devDependencies are available during build
+#   even when NODE_ENV=production is set.
+# - Fill in every `sync: false` variable inside the Render Dashboard (NEVER commit secrets).
+# - For persistent rooms/admin data on Render Free, use PostgreSQL (e.g., Neon or Supabase free tier)
+#   because Render's free local filesystem is ephemeral and resets on spin-down.
+
+services:
+  - type: web
+    name: sp-connect
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: PORT
+        value: "10000"
+      - key: REQUIRE_HTTPS
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CAPTCHA_HMAC_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: PUBLIC_API_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: DB_CLIENT
+        value: postgres
+      - key: DATABASE_URL
+        sync: false
+      - key: PG_SSL
+        value: "true"
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_HTTP_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
+      - key: LIVEKIT_TOKEN_TTL_SECONDS
+        value: "900"
+      - key: PREFERRED_VIDEO_CODEC
+        value: vp8
+      - key: DEFAULT_MAX_PARTICIPANTS
+        value: "16"
+      - key: ABSOLUTE_MAX_PARTICIPANTS
+        value: "50"
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ENABLE_CAPTCHA
+        value: "false"

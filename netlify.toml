@@ -1,0 +1,18 @@
+# Optional Netlify config if you keep the frontend on Netlify CDN
+# and host the Node.js backend on an always-on Oracle Free VM / VPS.
+#
+# In Netlify Dashboard -> Site configuration -> Environment variables, set:
+#   VITE_API_BASE_URL = https://your-vps-domain.example
+# (NEVER put backend secrets like LIVEKIT_API_SECRET or ADMIN_PASSWORD in Netlify!)
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
